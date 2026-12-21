@@ -1,7 +1,7 @@
-"""Worked example: see tests/test_exemple.py."""
+"""Worked example: see tests/test_example.py."""
 
 
-def tarif_cinema(age):
+def cinema_price(age):
     """Cinema ticket price, in euros.
 
     - under 12: 6

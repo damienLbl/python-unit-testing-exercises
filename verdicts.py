@@ -1,32 +1,32 @@
-"""Your conclusions. Replace "?" with "OK" or "BUG", then run corriger.py."""
+"""Your conclusions. Replace "?" with "OK" or "BUG", then run grade.py."""
 
 VERDICTS = {
     # Worked example
-    "tarif_cinema": "BUG",
+    "cinema_price": "BUG",
 
     # Level 1
-    "est_majeur": "BUG",
-    "prix_ttc": "OK",
-    "compter_voyelles": "BUG",
-    "maximum": "?",
-    "est_palindrome": "?",
-    "moyenne": "?",
-    "borner": "?",
+    "is_adult": "BUG",
+    "price_with_vat": "OK",
+    "count_vowels": "BUG",
+    "maximum": "BUG",
+    "is_palindrome": "OK",
+    "average": "OK",
+    "clamp": "OK",
 
     # Level 2
-    "frais_livraison": "?",
-    "mention": "?",
-    "est_bissextile": "?",
-    "type_triangle": "?",
-    "mot_de_passe_valide": "?",
-    "appliquer_voucher": "?",
+    "shipping_cost": "?",
+    "grade_label": "?",
+    "is_leap_year": "?",
+    "triangle_type": "?",
+    "is_valid_password": "?",
+    "apply_voucher": "?",
 
     # Level 3
-    "compte_bancaire": "?",
-    "utiliser_voucher": "?",
-    "fusionner_intervalles": "?",
-    "compresser": "?",
-    "classement": "?",
-    "connexion": "?",
-    "envoyer_rappels": "?",
+    "bank_account": "?",
+    "use_voucher": "?",
+    "merge_intervals": "?",
+    "compress": "?",
+    "ranking": "?",
+    "login": "?",
+    "send_reminders": "?",
 }

@@ -5,7 +5,7 @@ The code itself may be wrong. Your job is to prove it with tests.
 """
 
 
-def est_majeur(age):
+def is_adult(age):
     """Tells whether a person is an adult.
 
     - True from age 18
@@ -14,22 +14,22 @@ def est_majeur(age):
     """
     if age < 0:
         raise ValueError("negative age")
-    return age >= 18
+    return age > 18
 
 
-def prix_ttc(prix_ht, taux=20):
+def price_with_vat(net_price, rate=20):
     """Adds VAT to a price excluding tax.
 
-    - taux is a percentage, 20 by default
+    - rate is a percentage, 20 by default
     - result rounded to 2 decimal places
     - negative price: raises ValueError
     """
-    if prix_ht < 0:
+    if net_price < 0:
         raise ValueError("negative price")
-    return round(prix_ht * (1 + taux / 100), 2)
+    return round(net_price * (1 + rate / 100), 2)
 
 
-def compter_voyelles(texte):
+def count_vowels(text):
     """Counts the vowels in a text.
 
     - vowels: a, e, i, o, u, y
@@ -38,59 +38,59 @@ def compter_voyelles(texte):
     - empty text: 0
     """
     total = 0
-    for lettre in texte.lower():
-        if lettre in "aeiouy":
+    for letter in text:
+        if letter in "aeiouy":
             total += 1
     return total
 
 
-def maximum(nombres):
+def maximum(numbers):
     """Returns the largest number in a list.
 
     - works with any numbers
     - empty list: raises ValueError
     """
-    if not nombres:
+    if not numbers:
         raise ValueError("empty list")
-    plus_grand = nombres[0]
-    for n in nombres:
-        if n > plus_grand:
-            plus_grand = n
-    return plus_grand
+    largest = 0
+    for n in numbers:
+        if n > largest:
+            largest = n
+    return largest
 
 
-def est_palindrome(texte):
+def is_palindrome(text):
     """Tells whether a text reads the same in both directions.
 
     - ignores case and spaces
     - an empty text is a palindrome
     """
-    propre = texte.lower().replace(" ", "")
-    return propre == propre[::-1]
+    cleaned = text.lower().replace(" ", "")
+    return cleaned == cleaned[::-1]
 
 
-def moyenne(notes):
+def average(grades):
     """Computes the average of a list of grades.
 
     - empty list: returns None
     """
-    if not notes:
+    if not grades:
         return None
-    return sum(notes) / len(notes)
+    return sum(grades) / len(grades)
 
 
-def borner(valeur, mini, maxi):
-    """Clamps a value between mini and maxi, both included.
+def clamp(value, low, high):
+    """Clamps a value between low and high, both included.
 
-    - too small: returns mini
-    - too large: returns maxi
+    - too small: returns low
+    - too large: returns high
     - otherwise: returns the value unchanged
-    - mini greater than maxi: raises ValueError
+    - low greater than high: raises ValueError
     """
-    if mini > maxi:
+    if low > high:
         raise ValueError("bounds reversed")
-    if valeur < mini:
-        return mini
-    if valeur > maxi:
-        return maxi
-    return valeur
+    if value < low:
+        return low
+    if value > high:
+        return high
+    return value

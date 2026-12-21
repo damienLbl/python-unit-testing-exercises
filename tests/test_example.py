@@ -1,15 +1,15 @@
 """Complete example. One test is RED on purpose: it found the bug."""
 import pytest
 
-from exemple import tarif_cinema
+from example import cinema_price
 
 
 # 1. A normal case. Test name: test_<function>_<what is checked>
-def test_tarif_cinema_adult():
+def test_cinema_price_adult():
     # Arrange
     age = 30
     # Act
-    price = tarif_cinema(age)
+    price = cinema_price(age)
     # Assert
     assert price == 10
 
@@ -22,11 +22,11 @@ def test_tarif_cinema_adult():
     (64, 10),
     (65, 7),
 ])
-def test_tarif_cinema_boundaries(age, expected):
-    assert tarif_cinema(age) == expected
+def test_cinema_price_boundaries(age, expected):
+    assert cinema_price(age) == expected
 
 
 # 3. Expected errors.
-def test_tarif_cinema_negative_age():
+def test_cinema_price_negative_age():
     with pytest.raises(ValueError):
-        tarif_cinema(-1)
+        cinema_price(-1)

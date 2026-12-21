@@ -1,0 +1,11 @@
+cinema_price
+is_adult
+count_vowels
+maximum
+shipping_cost
+triangle_type
+apply_voucher
+bank_account
+use_voucher
+merge_intervals
+login
