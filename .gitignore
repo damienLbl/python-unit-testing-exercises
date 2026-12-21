@@ -1,0 +1,11 @@
+# Python virtual environment: local to this machine, rebuilt with pip
+.venv/
+
+# Python bytecode cache
+__pycache__/
+*.pyc
+
+# pytest and coverage output
+.pytest_cache/
+.coverage
+htmlcov/

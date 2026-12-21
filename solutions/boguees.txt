@@ -1,0 +1,11 @@
+tarif_cinema
+est_majeur
+compter_voyelles
+maximum
+frais_livraison
+type_triangle
+appliquer_voucher
+compte_bancaire
+utiliser_voucher
+fusionner_intervalles
+connexion
