@@ -29,4 +29,10 @@ VERDICTS = {
     "ranking": "?",
     "login": "?",
     "send_reminders": "?",
+    "order_total": "?",
+
+    # Level 4
+    "rental_price": "?",
+    "row_codec": "?",
+    "split_bill": "?",
 }

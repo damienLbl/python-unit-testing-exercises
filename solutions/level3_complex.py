@@ -180,3 +180,72 @@ def send_reminders(invoices, mailer, today):
             continue
         sent += 1
     return sent
+
+
+@dataclass
+class Address:
+    """Where an order is delivered. Nothing to test here."""
+    street: str
+    city: str
+    postal_code: str
+    country: str
+
+
+@dataclass
+class Customer:
+    """Who places an order. Nothing to test here."""
+    name: str
+    email: str
+    address: Address
+    is_member: bool
+    is_blocked: bool
+
+
+@dataclass
+class OrderLine:
+    """One product in an order. Nothing to test here."""
+    product: str
+    unit_price: float
+    quantity: int
+
+
+@dataclass
+class Order:
+    """An order. Nothing to test here."""
+    reference: str
+    customer: Customer
+    lines: list[OrderLine]
+    gift_wrap: bool
+
+
+def order_total(order):
+    """Computes the amount to pay for an order, in euros.
+
+    - goods: sum of unit_price * quantity over all the lines
+    - member customer: 5 % off the goods
+    - shipping to "FR": 5, free if the goods cost at least 50 AFTER the member discount
+    - shipping to any other country: 15, never free
+    - gift wrap: adds 3 per order, and does not count towards free shipping
+    - result rounded to 2 decimal places
+    - blocked customer, order without lines, or a quantity that is zero or negative:
+      raises ValueError
+
+    Tip: an order needs a customer, an address and lines. Write data builders first
+    (make_address, make_customer, make_line, make_order) with valid default values,
+    so that each test only shows the detail it is about.
+    """
+    if order.customer.is_blocked:
+        raise ValueError("blocked customer")
+    if not order.lines:
+        raise ValueError("empty order")
+    if any(line.quantity <= 0 for line in order.lines):
+        raise ValueError("invalid quantity")
+    goods = sum(line.unit_price * line.quantity for line in order.lines)
+    to_pay = goods * 95 / 100 if order.customer.is_member else goods
+    if order.customer.address.country == "FR":
+        shipping = 0 if to_pay >= 50 else 5
+    else:
+        shipping = 15
+    if order.gift_wrap:
+        to_pay += 3
+    return round(to_pay + shipping, 2)

@@ -3,14 +3,17 @@ from datetime import date
 from unittest.mock import Mock, call
 
 import pytest
+from hypothesis import given, strategies as st
 
 from example import cinema_price
 from level1_simple import (average, clamp, count_vowels, is_adult, is_palindrome,
                            maximum, price_with_vat)
 from level2_branches import (apply_voucher, grade_label, is_leap_year, is_valid_password,
                              shipping_cost, triangle_type)
-from level3_complex import (BankAccount, Login, Voucher, compress, merge_intervals, ranking,
+from level3_complex import (Address, BankAccount, Customer, Login, Order, OrderLine, Voucher,
+                            compress, merge_intervals, order_total, ranking,
                             send_reminders, use_voucher)
+from level4_strategies import RowCodec, rental_price, split_bill
 
 
 @pytest.mark.parametrize("age, expected", [(0, 6), (11, 6), (12, 10), (64, 10), (65, 7)])
@@ -331,3 +334,147 @@ def test_send_reminders_continues_after_failure():
         call("a@x.com", "Invoice overdue"),
         call("b@x.com", "Invoice overdue"),
     ]
+
+
+def make_address(**values):
+    defaults = dict(street="1 Main Street", city="Paris", postal_code="75001", country="FR")
+    return Address(**{**defaults, **values})
+
+
+def make_customer(**values):
+    defaults = dict(name="Ada", email="ada@x.com", address=make_address(),
+                    is_member=False, is_blocked=False)
+    return Customer(**{**defaults, **values})
+
+
+def make_line(**values):
+    defaults = dict(product="Pen", unit_price=10, quantity=1)
+    return OrderLine(**{**defaults, **values})
+
+
+def make_order(**values):
+    defaults = dict(reference="A-1", customer=make_customer(), lines=[make_line()],
+                    gift_wrap=False)
+    return Order(**{**defaults, **values})
+
+
+def test_order_total_adds_up_all_lines():
+    lines = [make_line(unit_price=10, quantity=2), make_line(unit_price=2.5, quantity=4)]
+    assert order_total(make_order(lines=lines)) == pytest.approx(35)  # 30 + 5 shipping
+
+
+@pytest.mark.parametrize("price, expected", [(49.99, 54.99), (50, 50), (50.01, 50.01)])
+def test_order_total_free_shipping_threshold(price, expected):
+    order = make_order(lines=[make_line(unit_price=price, quantity=1)])
+    assert order_total(order) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("price, expected", [
+    (20, 24),        # 19 + 5 shipping
+    (52, 54.40),     # 49.40 after discount: shipping is not free
+    (100, 95),
+])
+def test_order_total_member(price, expected):
+    order = make_order(customer=make_customer(is_member=True),
+                       lines=[make_line(unit_price=price, quantity=1)])
+    assert order_total(order) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("price, expected", [(10, 25), (1000, 1015)])
+def test_order_total_abroad_is_never_free(price, expected):
+    order = make_order(customer=make_customer(address=make_address(country="BE")),
+                       lines=[make_line(unit_price=price, quantity=1)])
+    assert order_total(order) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("price, expected", [(48, 56), (50, 53)])
+def test_order_total_gift_wrap_does_not_count_for_free_shipping(price, expected):
+    order = make_order(gift_wrap=True, lines=[make_line(unit_price=price, quantity=1)])
+    assert order_total(order) == pytest.approx(expected)
+
+
+def test_order_total_is_rounded():
+    order = make_order(customer=make_customer(is_member=True),
+                       lines=[make_line(unit_price=9.99, quantity=1)])
+    assert order_total(order) == 14.49  # 9.4905 + 5
+
+
+@pytest.mark.parametrize("values", [
+    {"customer": make_customer(is_blocked=True)},
+    {"lines": []},
+    {"lines": [make_line(quantity=0)]},
+    {"lines": [make_line(), make_line(quantity=-1)]},
+])
+def test_order_total_refused(values):
+    with pytest.raises(ValueError):
+        order_total(make_order(**values))
+
+
+# ---------- Level 4 ----------
+
+# Every pair of values appears at least once: 15 cases instead of 243.
+@pytest.mark.parametrize("car, insurance, season, driver, pickup, expected", [
+    ("city", "none", "low", "adult", "agency", 30),
+    ("city", "basic", "mid", "senior", "station", 55),
+    ("city", "full", "high", "young", "airport", 86),
+    ("family", "none", "low", "senior", "airport", 63),
+    ("family", "basic", "mid", "young", "agency", 77),
+    ("family", "full", "high", "adult", "station", 91),
+    ("van", "none", "low", "young", "station", 98),
+    ("van", "basic", "mid", "adult", "airport", 104),
+    ("van", "full", "high", "senior", "agency", 119),
+    ("city", "none", "mid", "adult", "agency", 35),
+    ("city", "none", "high", "adult", "agency", 45),
+    ("city", "basic", "low", "adult", "agency", 40),
+    ("city", "basic", "high", "adult", "agency", 55),
+    ("city", "full", "low", "adult", "agency", 50),
+    ("city", "full", "mid", "adult", "agency", 55),
+])
+def test_rental_price_pairwise(car, insurance, season, driver, pickup, expected):
+    assert rental_price(car, insurance, season, driver, pickup) == expected
+
+
+@pytest.mark.parametrize("position", range(5))
+def test_rental_price_unknown_option(position):
+    options = ["city", "none", "low", "adult", "agency"]
+    options[position] = "?"
+    with pytest.raises(ValueError):
+        rental_price(*options)
+
+
+@pytest.mark.parametrize("fields, line", [
+    (["a", "b"], "a;b"), (["a;b", "c"], "a\\;b;c"), (["a\\b"], "a\\\\b"), ([""], ""),
+])
+def test_row_codec_encode(fields, line):
+    assert RowCodec().encode(fields) == line
+
+
+def test_row_codec_empty_list():
+    with pytest.raises(ValueError):
+        RowCodec().encode([])
+
+
+# A small alphabet makes the special characters come up often.
+@given(st.lists(st.text(alphabet="ab;\\ ") | st.text(), min_size=1))
+def test_row_codec_round_trip(fields):
+    codec = RowCodec()
+    assert codec.decode(codec.encode(fields)) == fields
+
+
+def test_split_bill_example():
+    assert split_bill(100, 3) == [34, 33, 33]
+
+
+@given(st.integers(0, 1_000_000), st.integers(1, 200))
+def test_split_bill_properties(total, people):
+    shares = split_bill(total, people)
+    assert len(shares) == people
+    assert sum(shares) == total
+    assert max(shares) - min(shares) <= 1
+    assert shares == sorted(shares, reverse=True)
+
+
+@pytest.mark.parametrize("total, people", [(-1, 2), (100, 0), (100, -1)])
+def test_split_bill_refused(total, people):
+    with pytest.raises(ValueError):
+        split_bill(total, people)

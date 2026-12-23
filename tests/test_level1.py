@@ -66,8 +66,6 @@ def test_count_vowels_empty():
     assert count_vowels("") == 0
 
 ## maximum unit tests ##
-# CORRECTION 2: fixed, test_maximum_unsorted_array puts the max in the middle.
-# Bonus: a test with the max in FIRST position closes the last gap.
 def test_maximum_normal_case():
     assert maximum([1, 2, 3]) == 3
 
@@ -122,7 +120,6 @@ def test_average_negative():
 def test_average_not_sorted():
     assert average([5, -10, 15, 30]) == pytest.approx(10)
 
-# CORRECTION 3: with 10 / 3 as expected value, abs=0.001 is no longer needed.
 def test_average_rational_result():
     assert average([10, 0, 0]) == pytest.approx(10 / 3, abs=0.001)
 

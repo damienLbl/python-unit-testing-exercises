@@ -9,3 +9,6 @@ bank_account
 use_voucher
 merge_intervals
 login
+order_total
+rental_price
+row_codec

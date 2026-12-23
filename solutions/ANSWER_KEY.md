@@ -24,3 +24,7 @@ Read only after trying. The model tests are in `model_tests/test_model.py`.
 | `ranking` | OK | | |
 | `Login` | BUG | a success does not reset the counter | 2 failures, success, 2 failures |
 | `send_reminders` | OK | | |
+| `order_total` | BUG | free shipping is decided before the member discount | a member with 52 euros of goods in FR: 54.40 |
+| `rental_price` | BUG | the airport fee is forgotten with full insurance | any case with both `full` and `airport` |
+| `RowCodec` | BUG | decode loses the last field when it is empty | round trip, shrunk by Hypothesis to `['']` |
+| `split_bill` | OK | | |

@@ -1,6 +1,6 @@
 # Exercises: find the buggy functions
 
-20 functions or classes. Each docstring says what it must do. Some are correct, some are not.
+24 functions or classes. Each docstring says what it must do. Some are correct, some are not.
 You write the tests, and you decide.
 
 ## The golden rule
@@ -58,6 +58,19 @@ with pytest.raises(ValueError):                 # an expected error
 ])
 def test_is_adult_boundaries(value, expected):
     assert is_adult(value) is expected
+```
+
+## Level 4: too many cases to write them all
+
+- **Pairwise**: many options to combine. Choose a small set of cases in which every pair of values appears.
+- **Properties**: endless possible values. Describe a rule that is always true, and let Hypothesis look for a counterexample.
+
+```python
+from hypothesis import given, strategies as st
+
+@given(st.integers(), st.integers())
+def test_addition_is_commutative(a, b):
+    assert a + b == b + a
 ```
 
 ## What grade.py says
