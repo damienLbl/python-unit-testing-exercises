@@ -1,6 +1,6 @@
 # Exercises: find the buggy functions
 
-24 functions or classes. Each docstring says what it must do. Some are correct, some are not.
+27 functions or classes. Each docstring says what it must do. Some are correct, some are not.
 You write the tests, and you decide.
 
 ## The golden rule

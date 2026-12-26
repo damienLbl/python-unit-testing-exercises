@@ -1,21 +1,25 @@
 from datetime import date
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
 
 from level3_complex import (
     Address,
+    AlertService,
     BankAccount,
     Customer,
     Login,
     Order,
     OrderLine,
     Voucher,
+    check_disk,
     compress,
     merge_intervals,
     order_total,
     ranking,
+    retry,
     send_reminders,
+    sign_up,
     use_voucher,
 )
 

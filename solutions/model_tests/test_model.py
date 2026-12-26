@@ -1,6 +1,6 @@
 """One possible solution for every function. Read it AFTER trying."""
 from datetime import date
-from unittest.mock import Mock, call
+from unittest.mock import Mock, call, patch
 
 import pytest
 from hypothesis import given, strategies as st
@@ -10,9 +10,9 @@ from level1_simple import (average, clamp, count_vowels, is_adult, is_palindrome
                            maximum, price_with_vat)
 from level2_branches import (apply_voucher, grade_label, is_leap_year, is_valid_password,
                              shipping_cost, triangle_type)
-from level3_complex import (Address, BankAccount, Customer, Login, Order, OrderLine, Voucher,
-                            compress, merge_intervals, order_total, ranking,
-                            send_reminders, use_voucher)
+from level3_complex import (Address, AlertService, BankAccount, Customer, Login, Order, OrderLine,
+                            Voucher, check_disk, compress, merge_intervals, order_total, ranking,
+                            retry, send_reminders, sign_up, use_voucher)
 from level4_strategies import RowCodec, rental_price, split_bill
 
 
@@ -478,3 +478,142 @@ def test_split_bill_properties(total, people):
 def test_split_bill_refused(total, people):
     with pytest.raises(ValueError):
         split_bill(total, people)
+
+
+class FakeUsers:
+    """Fake: really works, but in memory."""
+
+    def __init__(self, *emails):
+        self.emails = list(emails)
+
+    def exists(self, email):
+        return email in self.emails
+
+    def add(self, email):
+        self.emails.append(email)
+
+
+class SpyMailer:
+    """Spy written by hand: records the calls, the test looks at them afterwards."""
+
+    def __init__(self):
+        self.sent = []
+
+    def send(self, email, subject):
+        self.sent.append((email, subject))
+
+
+DUMMY_LOG = object()  # Dummy: any use of it would crash the test
+
+
+def stub_leaks(answer=False):
+    """Stub: always gives the same prepared answer."""
+    return Mock(**{"is_leaked.return_value": answer})
+
+
+def test_sign_up_saves_and_welcomes():
+    users, mailer = FakeUsers(), SpyMailer()
+    assert sign_up(" Ada@X.com ", "pw", users, stub_leaks(), mailer, DUMMY_LOG) is True
+    assert users.emails == ["ada@x.com"]
+    assert mailer.sent == [("ada@x.com", "Welcome")]
+
+
+@pytest.mark.parametrize("second", ["ada@x.com", "ADA@X.com", " ada@x.com "])
+def test_sign_up_twice_is_refused(second):
+    users, mailer = FakeUsers(), SpyMailer()
+    sign_up("ada@x.com", "pw", users, stub_leaks(), mailer, DUMMY_LOG)
+    with pytest.raises(ValueError):
+        sign_up(second, "pw", users, stub_leaks(), mailer, DUMMY_LOG)
+    assert users.emails == ["ada@x.com"]
+    assert len(mailer.sent) == 1
+
+
+def test_sign_up_leaked_password():
+    users, mailer = FakeUsers(), SpyMailer()
+    with pytest.raises(ValueError):
+        sign_up("ada@x.com", "123456", users, stub_leaks(True), mailer, DUMMY_LOG)
+    assert users.emails == []
+    assert mailer.sent == []
+
+
+def test_sign_up_leak_service_down():
+    users, log = FakeUsers(), Mock()
+    leaks = Mock(**{"is_leaked.side_effect": ConnectionError})
+    assert sign_up("ada@x.com", "pw", users, leaks, SpyMailer(), log) is True
+    assert users.emails == ["ada@x.com"]
+    log.warning.assert_called_once()
+
+
+def test_sign_up_mailer_down():
+    users = FakeUsers()
+    mailer = Mock(**{"send.side_effect": ConnectionError})
+    assert sign_up("ada@x.com", "pw", users, stub_leaks(), mailer, DUMMY_LOG) is False
+    assert users.emails == ["ada@x.com"]
+
+
+def test_sign_up_saves_before_sending():
+    world = Mock()  # Mock: one parent records the order of all the calls
+    world.users.exists.return_value = False
+    sign_up("ada@x.com", "pw", world.users, stub_leaks(), world.mailer, DUMMY_LOG)
+    assert world.mock_calls == [
+        call.users.exists("ada@x.com"),
+        call.users.add("ada@x.com"),
+        call.mailer.send("ada@x.com", "Welcome"),
+    ]
+
+
+@pytest.mark.parametrize("failures, waits", [(0, []), (1, [1]), (2, [1, 2]), (3, [1, 2, 4])])
+def test_retry_succeeds_after_failures(failures, waits):
+    action = Mock(side_effect=[ConnectionError] * failures + ["ok"])
+    seconds = []
+    assert retry(action, seconds.append, attempts=4) == "ok"
+    assert seconds == waits
+    assert action.call_count == failures + 1
+
+
+@pytest.mark.parametrize("options, calls, waits", [({}, 3, [1, 2]), ({"attempts": 1}, 1, [])])
+def test_retry_gives_up(options, calls, waits):
+    action = Mock(side_effect=ConnectionError)
+    seconds = []
+    with pytest.raises(ConnectionError):
+        retry(action, seconds.append, **options)
+    assert action.call_count == calls
+    assert seconds == waits
+
+
+def test_retry_other_errors_are_not_retried():
+    action, sleep = Mock(side_effect=KeyError), Mock()
+    with pytest.raises(KeyError):
+        retry(action, sleep)
+    action.assert_called_once_with()
+    sleep.assert_not_called()
+
+
+def test_retry_invalid_attempts():
+    action = Mock()
+    with pytest.raises(ValueError):
+        retry(action, Mock(), attempts=0)
+    action.assert_not_called()
+
+
+def run_check_disk(used, total=1000):
+    """Patches the function where it is used, and the method on its class."""
+    with patch("level3_complex.disk_usage", return_value=Mock(total=total, used=used)) as usage, \
+         patch.object(AlertService, "send") as send:
+        status = check_disk("/data", "0600")
+    usage.assert_called_once_with("/data")
+    return status, send
+
+
+@pytest.mark.parametrize("used, expected", [(0, "ok"), (799, "ok"), (800, "warning"), (949, "warning")])
+def test_check_disk_without_alert(used, expected):
+    status, send = run_check_disk(used)
+    assert status == expected
+    send.assert_not_called()
+
+
+@pytest.mark.parametrize("used, percent", [(950, 95), (974, 97), (976, 97), (999, 99), (1000, 100)])
+def test_check_disk_critical(used, percent):
+    status, send = run_check_disk(used)
+    assert status == "critical"
+    send.assert_called_once_with("0600", f"Disk {percent} % full")

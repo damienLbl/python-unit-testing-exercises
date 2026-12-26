@@ -25,6 +25,9 @@ Read only after trying. The model tests are in `model_tests/test_model.py`.
 | `Login` | BUG | a success does not reset the counter | 2 failures, success, 2 failures |
 | `send_reminders` | OK | | |
 | `order_total` | BUG | free shipping is decided before the member discount | a member with 52 euros of goods in FR: 54.40 |
+| `sign_up` | BUG | the duplicate check uses the raw email, not the cleaned one | sign up twice with a fake: `ada@x.com` then `ADA@X.com` |
+| `retry` | OK | | |
+| `check_disk` | BUG | the percentage is rounded to the nearest, not down | 97.6 % used: the message must say 97 |
 | `rental_price` | BUG | the airport fee is forgotten with full insurance | any case with both `full` and `airport` |
 | `RowCodec` | BUG | decode loses the last field when it is empty | round trip, shrunk by Hypothesis to `['']` |
 | `split_bill` | OK | | |

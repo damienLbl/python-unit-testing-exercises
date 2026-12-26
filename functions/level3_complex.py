@@ -5,6 +5,7 @@ also look at what changed, and at what should not have changed.
 """
 from dataclasses import dataclass
 from datetime import date
+from shutil import disk_usage
 
 
 class BankAccount:
@@ -248,3 +249,100 @@ def order_total(order):
     if order.gift_wrap:
         to_pay += 3
     return round(to_pay + shipping, 2)
+
+
+def sign_up(email, password, users, leaks, mailer, log):
+    """Creates a user account and sends a welcome email.
+
+    The dependencies:
+    - users.exists(email): returns True if an account has this email
+    - users.add(email): saves a new account
+    - leaks.is_leaked(password): asks an online service, returns True or False
+    - mailer.send(email, subject): sends an email
+    - log.warning(message): writes in the application log
+
+    The rules:
+    - the email is cleaned first: no spaces around it, all in lowercase.
+      Only the cleaned email is saved and used
+    - one account per email: "ada@x.com" and " ADA@X.com" are the same person
+    - email already used, or leaked password: raises ValueError, saves nothing, sends nothing
+    - otherwise: saves the account, then sends exactly one email with the subject "Welcome"
+    - returns True if the welcome email was sent
+    - if mailer.send raises ConnectionError: the account is kept, and the function returns False
+    - if leaks.is_leaked raises ConnectionError: the sign-up goes on, with one log.warning.
+      The log is not used in any other case
+
+    Tip: use the five kinds of test doubles at least once in your tests of this function:
+    dummy, stub, spy, mock and fake. Which one fits which dependency, and for which rule?
+    """
+    clean_email = email.strip().lower()
+    if users.exists(email):
+        raise ValueError("email already used")
+    try:
+        leaked = leaks.is_leaked(password)
+    except ConnectionError:
+        log.warning("leak check unavailable")
+        leaked = False
+    if leaked:
+        raise ValueError("leaked password")
+    users.add(clean_email)
+    try:
+        mailer.send(clean_email, "Welcome")
+    except ConnectionError:
+        return False
+    return True
+
+
+def retry(action, sleep, attempts=3):
+    """Calls an unreliable action again when the network fails.
+
+    - calls action() without arguments and returns its result
+    - if it raises ConnectionError: waits, then tries again, up to attempts calls in total
+    - waits by calling sleep(seconds): 1 before the second call, then 2, then 4, and so on,
+      twice as long each time
+    - if the last call fails too: raises ConnectionError, without waiting again
+    - any other error: raised at once, without a new call
+    - attempts below 1: raises ValueError and never calls action
+
+    Tip: your tests must run instantly. sleep is a parameter so that you can replace it.
+    """
+    if attempts < 1:
+        raise ValueError("attempts must be at least 1")
+    for i in range(attempts - 1):
+        try:
+            return action()
+        except ConnectionError:
+            sleep(2 ** i)
+    return action()
+
+
+class AlertService:
+    """Sends real text messages. Nothing to test here, and no test may really call it."""
+
+    def send(self, phone, message):  # pragma: no cover
+        raise RuntimeError("a real text message would have been sent")
+
+
+def check_disk(path, phone):
+    """Checks how full a disk is, and sends an alert when it is almost full.
+
+    - reads disk_usage(path), a function of the standard library: its result has
+      the attributes total and used, in bytes
+    - less than 80 % used: returns "ok"
+    - from 80 % to less than 95 %: returns "warning"
+    - 95 % and above: returns "critical", and sends exactly one message to phone:
+      "Disk 97 % full", where the percentage is a whole number, always rounded down
+    - no message is sent for "ok" and "warning"
+
+    Tip: nothing is injected here, on purpose. You have to replace, from your test,
+    a function (disk_usage) and a method of an object created inside (AlertService.send).
+    Where must disk_usage be patched: where it is defined, or where it is used?
+    """
+    usage = disk_usage(path)
+    percent = usage.used * 100 / usage.total
+    if percent < 80:
+        return "ok"
+    if percent < 95:
+        return "warning"
+    AlertService().send(phone, f"Disk {round(percent)} % full")
+    return "critical"

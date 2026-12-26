@@ -30,6 +30,9 @@ VERDICTS = {
     "login": "?",
     "send_reminders": "?",
     "order_total": "?",
+    "sign_up": "?",
+    "retry": "?",
+    "check_disk": "?",
 
     # Level 4
     "rental_price": "?",

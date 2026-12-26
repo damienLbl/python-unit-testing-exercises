@@ -12,3 +12,5 @@ login
 order_total
 rental_price
 row_codec
+sign_up
+check_disk
