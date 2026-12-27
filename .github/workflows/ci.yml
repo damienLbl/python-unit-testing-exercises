@@ -16,3 +16,21 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python grade.py
+      - run: python export_results.py
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public/
+
+  deploy:
+    needs: grade
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
