@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test results</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #1c2330; }
+  .counts { display: flex; flex-wrap: wrap; gap: 2.5rem; margin: 1.5rem 0; }
+  .counts b { display: block; font-size: 2rem; line-height: 1.2; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #dde1e7; }
+  td:first-child { font-family: monospace; overflow-wrap: anywhere; }
+  .pass { color: #14713a; }
+  .fail { color: #b3261e; }
+</style>
+</head>
+<body>
+<h1>Test results</h1>
+<p>Some tests fail on purpose: they prove the bugs planted in the exercises.</p>
+<div class="counts">
+  <div><b id="total">-</b>tests</div>
+  <div class="pass"><b id="passed">-</b>passed</div>
+  <div class="fail"><b id="failed">-</b>failed</div>
+</div>
+<p id="error" class="fail"></p>
+<table>
+  <thead><tr><th>Test</th><th>Status</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<p><a href="results.json">Raw JSON</a></p>
+<script>
+async function show() {
+  const response = await fetch("results.json");
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  const report = await response.json();
+  document.getElementById("total").textContent = report.total;
+  document.getElementById("passed").textContent = report.success;
+  document.getElementById("failed").textContent = report.failed;
+  for (const [name, passed] of Object.entries(report.test)) {
+    const row = document.getElementById("rows").insertRow();
+    row.insertCell().textContent = name;
+    const status = row.insertCell();
+    status.textContent = passed ? "passed" : "failed";
+    status.className = passed ? "pass" : "fail";
+  }
+}
+show().catch(error => {
+  document.getElementById("error").textContent = "Could not load results.json: " + error.message;
+});
+</script>
+</body>
+</html>

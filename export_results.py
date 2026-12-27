@@ -1,5 +1,6 @@
 """Runs the tests and writes their results to public/results.json."""
 import json
+import shutil
 import sys
 
 from grade import HERE, run_tests
@@ -23,6 +24,9 @@ def main():
     folder = HERE / "public"
     folder.mkdir(exist_ok=True)
     (folder / "results.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+
+    #add the web page that displays results.json
+    shutil.copy(HERE / "site" / "index.html", folder)
 
     return 0
 
