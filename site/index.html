@@ -17,6 +17,7 @@
 </head>
 <body>
 <h1>Test results</h1>
+<p>Last run: <span id="date">-</span></p>
 <p>Some tests fail on purpose: they prove the bugs planted in the exercises.</p>
 <div class="counts">
   <div><b id="total">-</b>tests</div>
@@ -37,6 +38,8 @@ async function show() {
   document.getElementById("total").textContent = report.total;
   document.getElementById("passed").textContent = report.success;
   document.getElementById("failed").textContent = report.failed;
+  document.getElementById("date").textContent = new Date(report.generated_at)
+    .toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" });
   for (const [name, passed] of Object.entries(report.test)) {
     const row = document.getElementById("rows").insertRow();
     row.insertCell().textContent = name;
