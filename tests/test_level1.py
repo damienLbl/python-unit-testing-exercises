@@ -32,15 +32,15 @@ def test_price_with_vat_basic_use():
 def test_price_with_vat_custom_application():
     assert price_with_vat(100, 33) == 133
 
-@pytest.mark.parametrize("price, tva, expected", [
+@pytest.mark.parametrize("price, vat, expected", [
     (100, 0, 100),
     (100, 100, 200),
     (100, 101, 201),
     (0, 20, 0)
     #(100, -20, 80)   to ask the PO: what should a negative VAT rate do?
 ])
-def test_price_with_vat_boundaries(price, tva, expected):
-    assert price_with_vat(price, tva) == expected
+def test_price_with_vat_boundaries(price, vat, expected):
+    assert price_with_vat(price, vat) == expected
 
 def test_price_with_vat_negative():
     with pytest.raises(ValueError):

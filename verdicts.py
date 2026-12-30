@@ -14,12 +14,12 @@ VERDICTS = {
     "clamp": "OK",
 
     # Level 2
-    "shipping_cost": "?",
-    "grade_label": "?",
-    "is_leap_year": "?",
-    "triangle_type": "?",
-    "is_valid_password": "?",
-    "apply_voucher": "?",
+    "shipping_cost": "BUG",
+    "grade_label": "OK",
+    "is_leap_year": "OK",
+    "triangle_type": "BUG",
+    "is_valid_password": "OK",
+    "apply_voucher": "BUG",
 
     # Level 3
     "bank_account": "?",
