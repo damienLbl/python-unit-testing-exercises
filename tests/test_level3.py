@@ -2,7 +2,6 @@ from datetime import date
 from unittest.mock import Mock, patch
 
 import pytest
-
 from level3_complex import (
     Address,
     AlertService,

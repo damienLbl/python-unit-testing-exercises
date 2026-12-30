@@ -1,5 +1,4 @@
 import pytest
-
 from level2_branches import (
     apply_voucher,
     grade_label,
@@ -8,6 +7,7 @@ from level2_branches import (
     shipping_cost,
     triangle_type,
 )
+
 
 ## shipping_cost unit tests ##
 def test_shipping_cost_normal_case():

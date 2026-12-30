@@ -1,0 +1,7 @@
+# Exercise code: some bugs are there on purpose, the linter must not rewrite it.
+extend-exclude = ["functions", "solutions"]
+
+[lint.per-file-ignores]
+# Exercises not done yet: their imports are not used for now.
+"tests/test_level3.py" = ["F401"]
+"tests/test_level4.py" = ["F401"]

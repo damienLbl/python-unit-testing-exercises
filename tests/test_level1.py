@@ -1,14 +1,14 @@
 import pytest
-
 from level1_simple import (
+    average,
     clamp,
     count_vowels,
     is_adult,
     is_palindrome,
     maximum,
-    average,
     price_with_vat,
 )
+
 
 ## is_adult unit tests ##
 def test_is_adult_normal_case():

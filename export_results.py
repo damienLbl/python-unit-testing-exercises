@@ -2,8 +2,8 @@
 import json
 import shutil
 import sys
+from datetime import UTC, datetime
 
-from datetime import datetime, timezone
 from grade import HERE, run_tests
 
 
@@ -19,7 +19,7 @@ def main():
               "failed":len(results) - sum(results.values()),
               "total":len(results),
               "test": results,
-              "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")
+              "generated_at": datetime.now(UTC).isoformat(timespec="seconds")
               }
 
     #create the public folder, then write report in public/results.json
