@@ -48,7 +48,7 @@ def run_tests(tests_dir, use_solutions):
         done = subprocess.run(
             [sys.executable, "-m", "pytest", str(tests_dir), "-q",
              "-p", "no:cacheprovider", f"--junitxml={report}"],
-            cwd=HERE, env=env, capture_output=True, text=True, encoding="utf-8",
+            check=False, cwd=HERE, env=env, capture_output=True, text=True, encoding="utf-8",
         )
         if done.returncode not in (0, 1, 5):  # 5: no tests written yet
             print(done.stdout or done.stderr)

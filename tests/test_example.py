@@ -1,6 +1,5 @@
 """Complete example. One test is RED on purpose: it found the bug."""
 import pytest
-
 from example import cinema_price
 
 
